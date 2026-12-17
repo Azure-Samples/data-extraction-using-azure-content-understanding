@@ -13,8 +13,8 @@ resource "random_string" "name" {
 }
 
 module "naming" {
-  source  = "Azure/naming/azurerm"
-  version = "0.4.2"
+  source  = "Azure/avm-utl-naming/azure"
+  version = "0.3.0"
   prefix  = ["${local.resource_prefix}"]
 }
 
@@ -25,7 +25,7 @@ data "azurerm_client_config" "current" {}
 resource "azurerm_user_assigned_identity" "cmk" {
   count               = var.use_customer_managed_key_encryption ? 1 : 0
   location            = azurerm_resource_group.this.location
-  name                = module.naming.user_assigned_identity.name
+  name                = module.naming.names["user_assigned_identity"].name
   resource_group_name = azurerm_resource_group.this.name
 }
 
@@ -83,26 +83,26 @@ resource "azurerm_key_vault_key" "cmk" {
 
 # Log Analytics Workspace
 module "log_analytics_workspace" {
-  source                                         = "./modules/loganalytics"
-  name                                           = module.naming.log_analytics_workspace.name
-  location                                       = azurerm_resource_group.this.location
-  resource_group_name                            = azurerm_resource_group.this.name
-  tags                                           = local.tags
-  enable_telemetry                               = var.enable_telemetry
-  log_analytics_workspace_cmk_for_query_forced   = var.use_customer_managed_key_encryption ? true : false
+  source                                       = "./modules/loganalytics"
+  name                                         = module.naming.names["log_analytics_workspace"].name
+  location                                     = azurerm_resource_group.this.location
+  resource_group_name                          = azurerm_resource_group.this.name
+  tags                                         = local.tags
+  enable_telemetry                             = var.enable_telemetry
+  log_analytics_workspace_cmk_for_query_forced = var.use_customer_managed_key_encryption ? true : false
 }
 
 # Key Vault
 module "key_vault" {
-  source              = "./modules/keyvault"
-  name                = local.key_vault_name
-  location            = azurerm_resource_group.this.location
-  resource_group_name = azurerm_resource_group.this.name
-  tenant_id           = data.azurerm_client_config.current.tenant_id
-  enable_telemetry    = var.enable_telemetry
-  diagnostic_settings = local.diagnostic_settings
+  source                        = "./modules/keyvault"
+  name                          = local.key_vault_name
+  location                      = azurerm_resource_group.this.location
+  resource_group_name           = azurerm_resource_group.this.name
+  tenant_id                     = data.azurerm_client_config.current.tenant_id
+  enable_telemetry              = var.enable_telemetry
+  diagnostic_settings           = local.diagnostic_settings
   public_network_access_enabled = true
-  tags                = local.tags
+  tags                          = local.tags
 
   role_assignments = {
     current_user = {

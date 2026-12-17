@@ -20,7 +20,7 @@ No providers.
 | Name         | Source                                          | Version |
 |--------------|-------------------------------------------------|---------|
 | ai\_services | Azure/avm-res-cognitiveservices-account/azurerm | 0.7.1   |
-| naming       | Azure/naming/azurerm                            | 0.4.2   |
+| naming       | Azure/avm-utl-naming/azure                      | 0.3.0   |
 
 ## Resources
 
