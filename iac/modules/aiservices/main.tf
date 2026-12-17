@@ -1,6 +1,6 @@
 module "naming" {
-  source  = "Azure/naming/azurerm"
-  version = "0.4.2"
+  source  = "Azure/avm-utl-naming/azure"
+  version = "0.3.0"
 }
 
 module "ai_services" {
@@ -9,7 +9,7 @@ module "ai_services" {
   resource_group_name           = var.resource_group_name
   kind                          = "AIServices"
   name                          = var.name
-  custom_subdomain_name         = "${var.name}-${module.naming.cognitive_account.name_unique}"
+  custom_subdomain_name         = "${var.name}-${module.naming.names["cognitive_account"].name_unique}"
   location                      = var.location
   enable_telemetry              = var.enable_telemetry
   sku_name                      = var.sku
